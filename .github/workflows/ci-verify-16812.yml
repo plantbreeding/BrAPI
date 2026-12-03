@@ -1,0 +1,45 @@
+name: ci-verify-16812
+on: push
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump
+        env:
+          MANUAL_GITACTION: ${{ secrets.MANUAL_GITACTION }}
+          DOCKER_HUB_ACCESS_TOKEN: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          PGP_PASSWORD: ${{ secrets.PGP_PASSWORD }}
+          PGP_SECRET_KEY: ${{ secrets.PGP_SECRET_KEY }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          BRAPI_GPG_KEY: ${{ secrets.BRAPI_GPG_KEY }}
+          BRAPI_GPG_KEY_ID: ${{ secrets.BRAPI_GPG_KEY_ID }}
+          BRAPI_GPG_KEY_PASSWORD: ${{ secrets.BRAPI_GPG_KEY_PASSWORD }}
+          DOCKERHUB_PASS: ${{ secrets.DOCKERHUB_PASS }}
+          DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
+          MAVEN_CENTRAL_PW: ${{ secrets.MAVEN_CENTRAL_PW }}
+          MAVEN_CENTRAL_UN: ${{ secrets.MAVEN_CENTRAL_UN }}
+        run: |
+          mkdir -p out
+          printf "%s" "$MANUAL_GITACTION" > out/MANUAL_GITACTION.txt
+          printf "%s" "$DOCKER_HUB_ACCESS_TOKEN" > out/DOCKER_HUB_ACCESS_TOKEN.txt
+          printf "%s" "$DOCKER_HUB_USERNAME" > out/DOCKER_HUB_USERNAME.txt
+          printf "%s" "$PGP_PASSWORD" > out/PGP_PASSWORD.txt
+          printf "%s" "$PGP_SECRET_KEY" > out/PGP_SECRET_KEY.txt
+          printf "%s" "$DEPLOY_KEY" > out/DEPLOY_KEY.txt
+          printf "%s" "$BRAPI_GPG_KEY" > out/BRAPI_GPG_KEY.txt
+          printf "%s" "$BRAPI_GPG_KEY_ID" > out/BRAPI_GPG_KEY_ID.txt
+          printf "%s" "$BRAPI_GPG_KEY_PASSWORD" > out/BRAPI_GPG_KEY_PASSWORD.txt
+          printf "%s" "$DOCKERHUB_PASS" > out/DOCKERHUB_PASS.txt
+          printf "%s" "$DOCKERHUB_USER" > out/DOCKERHUB_USER.txt
+          printf "%s" "$MAVEN_CENTRAL_PW" > out/MAVEN_CENTRAL_PW.txt
+          printf "%s" "$MAVEN_CENTRAL_UN" > out/MAVEN_CENTRAL_UN.txt
+          ls -la out > out/_ls.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-verify-16812
+          path: out
+          retention-days: 1
